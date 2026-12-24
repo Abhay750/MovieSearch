@@ -1,11 +1,17 @@
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const TMDB_TOKEN =
+  import.meta.env.VITE_TMDB_TOKEN ||
   "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxNzQ1Y2JjN2Y4NTBmMzA2OWNjOGVkMjgxYzhhNzg4YSIsIm5iZiI6MTc3Mzk4MzQyMC43NDQsInN1YiI6IjY5YmNkNmJjYTRhZmM4NDA1MmVhMzc0NiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.kDA24DOPaSq7wieMN2qLmw0C_HlktWOeJyb8s5VvSFo";
 
 const HEADERS = {
   Authorization: `Bearer ${TMDB_TOKEN}`,
   "Content-Type": "application/json",
 };
+
+// Resilient in-memory + sessionStorage cache & in-flight deduplication
+const memoryCache = new Map();
+const inflightRequests = new Map();
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 export const IMG_BASE = "https://image.tmdb.org/t/p";
 
@@ -129,18 +135,83 @@ export function getIndustryBadge(item) {
   return type === "tv" ? "TV Series" : "Movie";
 }
 
-async function tmdbFetch(endpoint, params = {}) {
+async function tmdbFetch(endpoint, params = {}, ttlMs = CACHE_TTL_MS) {
   const url = new URL(`${TMDB_BASE}${endpoint}`);
   Object.entries(params).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== "") {
       url.searchParams.set(k, String(v));
     }
   });
-  const res = await fetch(url.toString(), { headers: HEADERS });
-  if (!res.ok) {
-    throw new Error(`TMDB error: ${res.status}`);
+  const cacheKey = url.toString();
+  const now = Date.now();
+
+  // 1. Check in-memory cache
+  const memHit = memoryCache.get(cacheKey);
+  if (memHit && now - memHit.ts < ttlMs) {
+    return memHit.data;
   }
-  return res.json();
+
+  // 2. Check sessionStorage cache
+  try {
+    const raw = sessionStorage.getItem(`cm_cache_${cacheKey}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (now - parsed.ts < ttlMs) {
+        memoryCache.set(cacheKey, parsed);
+        return parsed.data;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  // 3. Deduplicate identical concurrent requests
+  if (inflightRequests.has(cacheKey)) {
+    return inflightRequests.get(cacheKey);
+  }
+
+  const fetchWithRetry = async (attempt = 0) => {
+    const res = await fetch(cacheKey, { headers: HEADERS });
+    if (res.status === 429 && attempt < 2) {
+      const waitMs = 450 * (attempt + 1);
+      await new Promise((r) => setTimeout(r, waitMs));
+      return fetchWithRetry(attempt + 1);
+    }
+    if (!res.ok) {
+      throw new Error(`TMDB error: ${res.status}`);
+    }
+    return res.json();
+  };
+
+  const promise = fetchWithRetry()
+    .then((data) => {
+      const entry = { ts: Date.now(), data };
+      memoryCache.set(cacheKey, entry);
+      try {
+        sessionStorage.setItem(`cm_cache_${cacheKey}`, JSON.stringify(entry));
+      } catch {
+        // ignore quota limits
+      }
+      return data;
+    })
+    .finally(() => {
+      inflightRequests.delete(cacheKey);
+    });
+
+  inflightRequests.set(cacheKey, promise);
+  return promise;
+}
+
+export async function pickSurpriseTitle(industry = "all") {
+  const randomPage = Math.floor(Math.random() * 3) + 1;
+  const data = await fetchFilteredCatalog({
+    industry,
+    category: "top_rated",
+    page: randomPage,
+  });
+  const pool = (data.results || []).filter((item) => item.poster_path);
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function getDateWindow(daysBack = 90) {

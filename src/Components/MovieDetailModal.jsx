@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   Calendar,
+  Check,
   Clock,
   ExternalLink,
   Globe,
   Loader2,
   Play,
+  Share2,
   Star,
   Tv,
   X,
@@ -33,7 +35,33 @@ const MovieDetailModal = ({
   const dialogRef = useRef(null);
   const [details, setDetails] = useState(null);
   const [showTrailer, setShowTrailer] = useState(initialShowTrailer);
+  const [copied, setCopied] = useState(false);
   const loading = Boolean(movie && details?.id !== movie.id);
+
+  const handleShare = async () => {
+    if (!active) return;
+    const type = getMediaType(active);
+    const shareUrl = `${window.location.origin}/?watch=${type}-${active.id}`;
+    const shareTitle = `${getItemTitle(active)} — CineMood`;
+    const shareText = `Check out "${getItemTitle(active)}" on CineMood:`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // user cancelled or unsupported; fallback to clipboard
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   // Open/close native <dialog>
   useEffect(() => {
@@ -366,6 +394,24 @@ const MovieDetailModal = ({
                       className={`w-4 h-4 ${isInWatchlist ? "fill-red-400" : ""}`}
                     />
                     {isInWatchlist ? "In Wishlist" : "Add to Wishlist"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm border bg-zinc-900 border-zinc-700 text-zinc-200 hover:border-white transition cursor-pointer"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-4 h-4 text-emerald-400" />
+                        Link Copied
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-4 h-4" />
+                        Share
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import {
   Info,
   Pause,
   Play,
+  Shuffle,
   Star,
 } from "lucide-react";
 import {
@@ -21,6 +22,7 @@ const Bgforherd = ({
   movies = [],
   onSelectMovie,
   onWatchTrailer,
+  onSurpriseMe,
   watchlistIds,
   onToggleWatchlist,
 }) => {
@@ -140,6 +142,17 @@ const Bgforherd = ({
             >
               Mood Finder
             </a>
+
+            {onSurpriseMe && (
+              <button
+                type="button"
+                onClick={onSurpriseMe}
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-red-600/85 hover:bg-red-500 text-white text-sm font-semibold transition cursor-pointer"
+              >
+                <Shuffle className="w-4 h-4" />
+                Surprise Me
+              </button>
+            )}
           </div>
         </div>
 

@@ -6,7 +6,12 @@ import Filtermovie from "./Filtermovie";
 import Footer from "./Footer";
 import MovieDetailModal from "./MovieDetailModal";
 import WatchlistModal from "./WatchlistModal";
-import { fetchHeroShowcase, getMediaType } from "../utils/tmdb";
+import {
+  fetchHeroShowcase,
+  fetchMediaDetails,
+  getMediaType,
+  pickSurpriseTitle,
+} from "../utils/tmdb";
 
 const WATCHLIST_KEY = "cinemood_wishlist";
 
@@ -34,6 +39,44 @@ const Header = ({ theme, setTheme }) => {
       .then(setHeroMovies)
       .catch((err) => console.error(err));
   }, []);
+
+  // Support deep-linked ?watch=movie-123 or ?watch=tv-123 from shared Insta/chat links
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const watchParam = params.get("watch");
+    if (!watchParam) return;
+    const match = watchParam.match(/^(movie|tv)-(\d+)$/);
+    if (!match) return;
+    const [, type, id] = match;
+    fetchMediaDetails(id, type)
+      .then((data) => {
+        if (data?.id) setSelectedMovie(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Keep URL ?watch= synced when modal opens/closes
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedMovie?.id) {
+      url.searchParams.set("watch", `${getMediaType(selectedMovie)}-${selectedMovie.id}`);
+    } else {
+      url.searchParams.delete("watch");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [selectedMovie]);
+
+  const handleSurpriseMe = async () => {
+    try {
+      const pick = await pickSurpriseTitle("all");
+      if (pick) {
+        setOpenWithTrailer(false);
+        setSelectedMovie(pick);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     try {
@@ -89,6 +132,7 @@ const Header = ({ theme, setTheme }) => {
         movies={heroMovies}
         onSelectMovie={handleOpenDetails}
         onWatchTrailer={handleWatchTrailer}
+        onSurpriseMe={handleSurpriseMe}
         watchlistIds={watchlistIds}
         onToggleWatchlist={toggleWatchlist}
       />
