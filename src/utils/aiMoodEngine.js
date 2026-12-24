@@ -2,16 +2,34 @@ import { discoverByAiIntent, searchMulti } from "./tmdb";
 
 export const MOOD_PRESETS = [
   {
-    id: "funny-romcom-kdrama",
-    label: "Funny & Romantic K-Drama",
-    prompt: "funny romantic k-drama with great chemistry",
-    tag: "K-Drama Rom-Com",
+    id: "hollywood-tonight",
+    label: "Hollywood Action Tonight",
+    prompt: "popular recent hollywood action adventure movie to watch today",
+    tag: "Watch Tonight",
+  },
+  {
+    id: "funny-romcom-webseries",
+    label: "Funny & Romantic Web Series",
+    prompt: "funny romantic web series with great chemistry",
+    tag: "Rom-Com Series",
   },
   {
     id: "fighting-kdrama",
-    label: "Fighting & Action K-Drama",
+    label: "Action & Fighting K-Drama",
     prompt: "intense fighting action martial arts k-drama",
     tag: "K-Drama Action",
+  },
+  {
+    id: "bollywood-masala",
+    label: "Bollywood Feel-Good Hit",
+    prompt: "funny heartwarming bollywood comedy drama movie",
+    tag: "Bollywood",
+  },
+  {
+    id: "tollywood-action",
+    label: "Tollywood Blockbuster",
+    prompt: "epic action adventure tollywood movie",
+    tag: "Tollywood",
   },
   {
     id: "mind-bending",
@@ -20,34 +38,16 @@ export const MOOD_PRESETS = [
     tag: "Mind-Bender",
   },
   {
-    id: "hollywood-tonight",
-    label: "Hollywood Hit Tonight",
-    prompt: "popular recent hollywood action adventure movie to watch today",
-    tag: "Watch Tonight",
-  },
-  {
-    id: "cozy-feelgood",
-    label: "Cozy & Feel-Good",
-    prompt: "cozy feel good heartwarming comedy drama",
-    tag: "Feel-Good",
-  },
-  {
-    id: "tearjerker",
-    label: "Emotional Tearjerker",
-    prompt: "deeply emotional romantic drama that makes you cry",
-    tag: "Emotional",
-  },
-  {
     id: "dark-mystery",
-    label: "Dark Crime & Mystery",
-    prompt: "dark crime mystery detective thriller",
+    label: "Dark Crime Web Series",
+    prompt: "dark crime mystery detective thriller web series",
     tag: "Dark Mystery",
   },
   {
-    id: "anime-epic",
-    label: "Epic Action Anime",
-    prompt: "epic action fantasy anime series",
-    tag: "Anime",
+    id: "spanish-thriller",
+    label: "Spanish Crime & Thriller",
+    prompt: "intense spanish crime thriller web series",
+    tag: "Spanish",
   },
 ];
 
@@ -135,24 +135,39 @@ export function parseMoodLocally(promptText, overrides = {}) {
     if (/(k-?drama|kdrama|korean|korea|seoul)/.test(text)) {
       language = "ko";
       if (!overrides.mediaType) mediaType = "tv";
+    } else if (/(c-?drama|cdrama|chinese|china)/.test(text)) {
+      language = "zh";
+      if (!overrides.mediaType) mediaType = "tv";
+    } else if (/(j-?drama|jdrama)/.test(text)) {
+      language = "ja";
+      if (!overrides.mediaType) mediaType = "tv";
     } else if (/(hollywood|american|english|us movie)/.test(text)) {
       language = "en";
       if (!overrides.mediaType) mediaType = "movie";
+    } else if (/(tollywood|telugu)/.test(text)) {
+      language = "te";
+      if (!overrides.mediaType) mediaType = "movie";
+    } else if (/(bollywood|hindi|indian)/.test(text)) {
+      language = "hi";
+      if (!overrides.mediaType) mediaType = "movie";
+    } else if (/(spanish|spain|latino)/.test(text)) {
+      language = "es";
+    } else if (/(german|germany)/.test(text)) {
+      language = "de";
+    } else if (/(french|france)/.test(text)) {
+      language = "fr";
     } else if (/(anime|japanese|japan)/.test(text)) {
       language = "ja";
       movieGenres.add(16);
       tvGenres.add(16);
-    } else if (/(bollywood|hindi|indian)/.test(text)) {
-      language = "hi";
-      if (!overrides.mediaType) mediaType = "movie";
     }
   }
 
   // Detect explicit format
   if (!overrides.mediaType) {
-    if (/\b(movie|movies|film|films|cinema)\b/.test(text) && !/\b(series|show|drama|kdrama|k-drama)\b/.test(text)) {
+    if (/\b(movie|movies|film|films|cinema|short film|short films)\b/.test(text) && !/\b(series|webseries|web series|show|drama|kdrama|k-drama)\b/.test(text)) {
       mediaType = "movie";
-    } else if (/\b(series|show|shows|drama|dramas|kdrama|k-drama|episodes)\b/.test(text)) {
+    } else if (/\b(series|webseries|web series|show|shows|drama|dramas|kdrama|k-drama|cdrama|jdrama|episodes)\b/.test(text)) {
       mediaType = "tv";
     }
   }
@@ -187,17 +202,27 @@ export function parseMoodLocally(promptText, overrides = {}) {
 
   const industryLabel =
     language === "ko"
-      ? "K-Drama / Korean"
+      ? "Korean"
+      : language === "zh"
+      ? "Chinese"
+      : language === "te"
+      ? "Tollywood"
       : language === "en"
       ? "Hollywood"
       : language === "ja"
-      ? "Anime / Japanese"
+      ? "Japanese / Anime"
       : language === "hi"
       ? "Bollywood"
+      : language === "es"
+      ? "Spanish"
+      : language === "de"
+      ? "German"
+      : language === "fr"
+      ? "French"
       : "Global";
 
   const formatLabel =
-    mediaType === "tv" ? "Series" : mediaType === "movie" ? "Movies" : "Movies & Series";
+    mediaType === "tv" ? "Web Series" : mediaType === "movie" ? "Movies" : "Movies & Web Series";
 
   const summaryParts = [industryLabel, ...matchedLabels, formatLabel];
   if (recentOnly) summaryParts.push("Recent");

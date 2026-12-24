@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, SearchX, SlidersHorizontal, X } from "lucide
 import MovieBox from "./MovieBox";
 import {
   CATEGORIES,
+  FORMATS,
   INDUSTRIES,
   UI_GENRES,
   fetchFilteredCatalog,
@@ -19,6 +20,7 @@ const Filtermovie = ({
 }) => {
   const [movies, setMovies] = useState([]);
   const [industry, setIndustry] = useState("all");
+  const [format, setFormat] = useState("all");
   const [category, setCategory] = useState("watch_today");
   const [activeGenre, setActiveGenre] = useState(null);
   const [sortBy, setSortBy] = useState("popularity.desc");
@@ -39,7 +41,7 @@ const Filtermovie = ({
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const requestKey = `${industry}-${category}-${activeGenre}-${sortBy}-${page}-${debouncedQuery}`;
+  const requestKey = `${industry}-${format}-${category}-${activeGenre}-${sortBy}-${page}-${debouncedQuery}`;
   const loading = loadedKey !== requestKey;
 
   useEffect(() => {
@@ -49,6 +51,7 @@ const Filtermovie = ({
       ? searchMulti(debouncedQuery, page)
       : fetchFilteredCatalog({
           industry,
+          format,
           category,
           genreId: activeGenre,
           sortBy,
@@ -73,7 +76,7 @@ const Filtermovie = ({
     return () => {
       cancelled = true;
     };
-  }, [industry, category, activeGenre, sortBy, page, debouncedQuery, requestKey]);
+  }, [industry, format, category, activeGenre, sortBy, page, debouncedQuery, requestKey]);
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
@@ -122,19 +125,45 @@ const Filtermovie = ({
           </div>
         ) : (
           <>
-            {/* Top Industry Filter Bar (K-Drama, Hollywood, Bollywood, Anime, All) */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Explore & Filter
-                </h2>
-                <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-                  Switch between K-Drama, Hollywood, Bollywood & Anime — updated with recent releases.
-                </p>
+            {/* Top Region & Format Filter Bar */}
+            <div className="flex flex-col gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Explore & Filter
+                  </h2>
+                  <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                    Browse Movies, Web Series & Short Films across global regions.
+                  </p>
+                </div>
+
+                {/* Format Pills: All / Movies / Web Series / Short Films */}
+                <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-zinc-900/70 border border-zinc-800/80 self-start sm:self-auto">
+                  {FORMATS.map((fmt) => {
+                    const active = format === fmt.id;
+                    return (
+                      <button
+                        key={fmt.id}
+                        type="button"
+                        onClick={() => {
+                          setFormat(fmt.id);
+                          setPage(1);
+                        }}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                          active
+                            ? "bg-red-600 text-white shadow"
+                            : "text-zinc-300 hover:text-white hover:bg-zinc-800"
+                        }`}
+                      >
+                        {fmt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Industry Pills */}
-              <div className="flex flex-wrap gap-2">
+              {/* Region Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 {INDUSTRIES.map((ind) => {
                   const active = industry === ind.id;
                   return (
@@ -145,7 +174,7 @@ const Filtermovie = ({
                         setIndustry(ind.id);
                         setPage(1);
                       }}
-                      className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer ${
+                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-all duration-200 cursor-pointer ${
                         active
                           ? "bg-red-600 border-red-600 text-white shadow-lg shadow-red-600/25"
                           : isDark

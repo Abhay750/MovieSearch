@@ -92,7 +92,7 @@ const WatchlistModal = ({
               Your wishlist is empty
             </p>
             <p className="text-xs mt-1">
-              Click the bookmark icon on any movie or K-drama to save it in your browser.
+              Click the bookmark icon on any movie, web series, or short film to save it in your browser.
             </p>
           </div>
         ) : (

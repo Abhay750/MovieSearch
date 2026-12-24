@@ -82,9 +82,9 @@ const AiMoodFinder = ({
             Describe your mood, get instant picks
           </h2>
           <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-            Tell us what you feel like watching — e.g.{" "}
-            <span className="italic text-red-400">“funny romantic from k-drama”</span> or{" "}
-            <span className="italic text-red-400">“fighting action from kdrama”</span>.
+            Describe what you feel like watching — movies, web series, or short films. E.g.{" "}
+            <span className="italic text-red-400">“funny romantic web series”</span> or{" "}
+            <span className="italic text-red-400">“mind-bending sci-fi movie”</span>.
           </p>
         </div>
 
@@ -104,8 +104,8 @@ const AiMoodFinder = ({
                 type="text"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="What do you want to watch today? (e.g. funny romantic kdrama, fighting kdrama, mind-bending sci-fi...)"
-                aria-label="Describe what movie or K-drama you want to watch"
+                placeholder="What do you want to watch today? (e.g. funny romantic web series, tollywood action, spanish thriller...)"
+                aria-label="Describe what movie, web series, or short film you want to watch"
                 className={`w-full px-3 py-3 bg-transparent text-sm sm:text-base outline-none ${
                   isDark
                     ? "text-white placeholder:text-zinc-500"
@@ -160,11 +160,16 @@ const AiMoodFinder = ({
                   : "bg-zinc-100 border-zinc-300 text-zinc-800"
               }`}
             >
-              <option value="">Any Industry (Auto)</option>
-              <option value="ko">K-Drama / Korean</option>
+              <option value="">All Regions (Auto)</option>
               <option value="en">Hollywood</option>
               <option value="hi">Bollywood</option>
-              <option value="ja">Anime</option>
+              <option value="te">Tollywood</option>
+              <option value="ko">Korean / K-Drama</option>
+              <option value="zh">Chinese / C-Drama</option>
+              <option value="ja">Japanese / J-Drama / Anime</option>
+              <option value="es">Spanish</option>
+              <option value="de">German</option>
+              <option value="fr">French</option>
             </select>
 
             <select
@@ -177,9 +182,9 @@ const AiMoodFinder = ({
                   : "bg-zinc-100 border-zinc-300 text-zinc-800"
               }`}
             >
-              <option value="">Movies & Series (Auto)</option>
+              <option value="">Movies & Web Series (Auto)</option>
               <option value="movie">Movies Only</option>
-              <option value="tv">Series / K-Dramas Only</option>
+              <option value="tv">Web Series Only</option>
             </select>
 
             <label className="inline-flex items-center gap-1.5 cursor-pointer select-none ml-1">

@@ -76,11 +76,24 @@ export const UI_GENRES = [
 ];
 
 export const INDUSTRIES = [
-  { id: "all", label: "All" },
-  { id: "kdrama", label: "K-Drama" },
+  { id: "all", label: "All Regions" },
   { id: "hollywood", label: "Hollywood" },
   { id: "bollywood", label: "Bollywood" },
+  { id: "tollywood", label: "Tollywood" },
+  { id: "kdrama", label: "Korean" },
+  { id: "cdrama", label: "Chinese" },
+  { id: "jdrama", label: "Japanese" },
+  { id: "spanish", label: "Spanish" },
+  { id: "german", label: "German" },
+  { id: "french", label: "French" },
   { id: "anime", label: "Anime" },
+];
+
+export const FORMATS = [
+  { id: "all", label: "All" },
+  { id: "movie", label: "Movies" },
+  { id: "tv", label: "Web Series" },
+  { id: "short", label: "Short Films" },
 ];
 
 export const CATEGORIES = [
@@ -128,11 +141,20 @@ export function getMediaType(item) {
 export function getIndustryBadge(item) {
   const lang = item?.original_language;
   const type = getMediaType(item);
-  if (lang === "ko") return type === "tv" ? "K-Drama" : "Korean Film";
-  if (lang === "ja" && item?.genre_ids?.includes(16)) return "Anime";
+  if (item?.isShortFilm) return "Short Film";
+  if (lang === "ko") return type === "tv" ? "K-Drama" : "Korean";
+  if (lang === "zh") return type === "tv" ? "C-Drama" : "Chinese";
+  if (lang === "ja") {
+    if (item?.genre_ids?.includes(16)) return "Anime";
+    return type === "tv" ? "J-Drama" : "Japanese";
+  }
+  if (lang === "te") return "Tollywood";
   if (lang === "hi") return "Bollywood";
-  if (lang === "en") return type === "tv" ? "Series" : "Hollywood";
-  return type === "tv" ? "TV Series" : "Movie";
+  if (lang === "es") return "Spanish";
+  if (lang === "de") return "German";
+  if (lang === "fr") return "French";
+  if (lang === "en") return type === "tv" ? "Web Series" : "Hollywood";
+  return type === "tv" ? "Web Series" : "Movie";
 }
 
 async function tmdbFetch(endpoint, params = {}, ttlMs = CACHE_TTL_MS) {
@@ -253,13 +275,20 @@ export async function fetchHeroShowcase() {
 
 export async function fetchFilteredCatalog({
   industry = "all",
+  format = "all",
   category = "watch_today",
   genreId = null,
   sortBy = "popularity.desc",
   page = 1,
 }) {
-  // Trending category uses /trending endpoint when no genre/industry restricts it heavily
-  if (category === "trending" && industry === "all" && !genreId && sortBy === "popularity.desc") {
+  // Trending category uses /trending endpoint when no genre/industry/format restricts it
+  if (
+    category === "trending" &&
+    industry === "all" &&
+    format === "all" &&
+    !genreId &&
+    sortBy === "popularity.desc"
+  ) {
     const data = await tmdbFetch("/trending/all/day", { page });
     return {
       results: (data.results || []).filter((i) => i.media_type !== "person"),
@@ -268,7 +297,13 @@ export async function fetchFilteredCatalog({
   }
 
   // Now Playing / Watch Today for All + Movies
-  if (category === "watch_today" && industry === "all" && !genreId && sortBy === "popularity.desc") {
+  if (
+    category === "watch_today" &&
+    industry === "all" &&
+    (format === "all" || format === "movie") &&
+    !genreId &&
+    sortBy === "popularity.desc"
+  ) {
     const data = await tmdbFetch("/movie/now_playing", { page, region: "US" });
     return {
       results: (data.results || []).map((m) => ({ ...m, media_type: "movie" })),
@@ -276,7 +311,12 @@ export async function fetchFilteredCatalog({
     };
   }
 
-  if (category === "upcoming" && industry === "all" && !genreId) {
+  if (
+    category === "upcoming" &&
+    industry === "all" &&
+    (format === "all" || format === "movie") &&
+    !genreId
+  ) {
     const data = await tmdbFetch("/movie/upcoming", { page, region: "US" });
     return {
       results: (data.results || []).map((m) => ({ ...m, media_type: "movie" })),
@@ -284,8 +324,10 @@ export async function fetchFilteredCatalog({
     };
   }
 
-  // Determine whether to query /discover/tv or /discover/movie
-  const isTvFocused = industry === "kdrama" || industry === "anime";
+  // Determine whether to query /discover/tv (web series) or /discover/movie (movies & short films)
+  const isTvFocused =
+    format === "tv" ||
+    (format === "all" && (industry === "kdrama" || industry === "cdrama" || industry === "jdrama" || industry === "anime"));
   const endpoint = isTvFocused ? "/discover/tv" : "/discover/movie";
 
   const params = {
@@ -294,19 +336,34 @@ export async function fetchFilteredCatalog({
     include_adult: false,
   };
 
-  // Industry filters
-  if (industry === "kdrama") {
-    params.with_original_language = "ko";
-  } else if (industry === "hollywood") {
+  // Short films filter (runtime <= 45 min)
+  if (format === "short") {
+    params["with_runtime.gte"] = 1;
+    params["with_runtime.lte"] = 45;
+  }
+
+  // Region / Industry filters
+  const INDUSTRY_LANG = {
+    kdrama: "ko",
+    cdrama: "zh",
+    jdrama: "ja",
+    tollywood: "te",
+    bollywood: "hi",
+    spanish: "es",
+    german: "de",
+    french: "fr",
+  };
+
+  if (industry === "hollywood") {
     params.with_original_language = "en";
     params.with_origin_country = "US";
-  } else if (industry === "bollywood") {
-    params.with_original_language = "hi";
   } else if (industry === "anime") {
     params.with_original_language = "ja";
     params.with_genres = genreId
       ? `16,${MOVIE_TO_TV_GENRE[genreId] || genreId}`
       : "16";
+  } else if (INDUSTRY_LANG[industry]) {
+    params.with_original_language = INDUSTRY_LANG[industry];
   }
 
   // Genre filter (if not already set by anime)
@@ -324,17 +381,17 @@ export async function fetchFilteredCatalog({
     params[`${dateField}.lte`] = win.lte;
     if (sortBy === "popularity.desc") {
       params.sort_by = `${dateField}.desc`;
-      params["vote_count.gte"] = industry === "all" ? 20 : 5;
+      params["vote_count.gte"] = industry === "all" && format !== "short" ? 20 : 3;
     }
   } else if (category === "top_rated") {
     params.sort_by = "vote_average.desc";
-    params["vote_count.gte"] = isTvFocused ? 50 : 200;
+    params["vote_count.gte"] = format === "short" ? 5 : isTvFocused ? 30 : 150;
   } else if (category === "upcoming") {
     const today = new Date().toISOString().slice(0, 10);
     params[`${dateField}.gte`] = today;
     params.sort_by = "popularity.desc";
   } else if (sortBy === "vote_average.desc") {
-    params["vote_count.gte"] = isTvFocused ? 40 : 150;
+    params["vote_count.gte"] = format === "short" ? 5 : isTvFocused ? 30 : 120;
   }
 
   const data = await tmdbFetch(endpoint, params);
@@ -342,6 +399,7 @@ export async function fetchFilteredCatalog({
     results: (data.results || []).map((item) => ({
       ...item,
       media_type: isTvFocused ? "tv" : "movie",
+      isShortFilm: format === "short",
     })),
     totalPages: Math.min(data.total_pages || 1, 20),
   };

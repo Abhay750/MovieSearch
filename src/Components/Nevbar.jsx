@@ -59,7 +59,7 @@ const Nevbar = ({
               Mood Finder
             </a>
             <a href="#discover" className="hover:text-white transition">
-              K-Drama & Movies
+              Movies & Web Series
             </a>
           </div>
         </div>
@@ -74,8 +74,8 @@ const Nevbar = ({
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search any movie or K-drama..."
-            aria-label="Search movies and K-dramas"
+            placeholder="Search any movie, web series, or short film..."
+            aria-label="Search movies, web series, and short films"
             className="w-full bg-transparent px-2.5 text-sm text-white placeholder:text-zinc-400 outline-none"
           />
           {searchQuery && (
@@ -122,8 +122,8 @@ const Nevbar = ({
             type="search"
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search movies or K-dramas..."
-            aria-label="Search movies and K-dramas"
+            placeholder="Search movies, web series..."
+            aria-label="Search movies, web series, and short films"
             className="w-full bg-transparent px-2 text-xs text-white placeholder:text-zinc-400 outline-none"
           />
           {searchQuery && (
