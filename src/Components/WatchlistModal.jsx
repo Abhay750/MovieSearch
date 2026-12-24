@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Bookmark, Trash2, X } from "lucide-react";
+import { Bookmark, Star, Trash2, X } from "lucide-react";
 import {
   formatReleaseDate,
   getIndustryBadge,
@@ -127,9 +127,13 @@ const WatchlistModal = ({
                       <h2 className="text-sm font-bold text-white truncate">
                         {title}
                       </h2>
-                      <p className="text-xs text-zinc-400 mt-0.5">
-                        ⭐ {item.vote_average ? item.vote_average.toFixed(1) : "NR"} •{" "}
-                        {formatReleaseDate(getItemDate(item))}
+                      <p className="text-xs text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
+                          <Star className="w-3 h-3 fill-amber-400" />
+                          {item.vote_average ? item.vote_average.toFixed(1) : "NR"}
+                        </span>
+                        <span>•</span>
+                        <span>{formatReleaseDate(getItemDate(item))}</span>
                       </p>
                     </div>
                   </button>

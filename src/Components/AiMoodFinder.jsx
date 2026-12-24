@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { KeyRound, Loader2, Sparkles, Wand2, X } from "lucide-react";
+import { ArrowRight, KeyRound, Loader2, Search, X } from "lucide-react";
 import { MOOD_PRESETS, runAiMoodSearch } from "../utils/aiMoodEngine";
 import MovieBox from "./MovieBox";
 
@@ -86,10 +86,9 @@ const AiMoodFinder = ({
         {/* Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600/15 text-red-500 border border-red-500/25 mb-2.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              AI Mood & Watch-Today Finder
-            </div>
+            <p className="text-xs font-bold uppercase tracking-widest text-red-500 mb-2">
+              Mood Match
+            </p>
             <h2
               className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
                 isDark ? "text-white" : "text-zinc-900"
@@ -98,7 +97,7 @@ const AiMoodFinder = ({
               Describe your mood, get instant picks
             </h2>
             <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-              Tell the AI what you feel like watching — e.g.{" "}
+              Tell us what you feel like watching — e.g.{" "}
               <span className="italic text-red-400">“funny romantic from k-drama”</span> or{" "}
               <span className="italic text-red-400">“fighting action from kdrama”</span>.
             </p>
@@ -113,8 +112,8 @@ const AiMoodFinder = ({
                 : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-500"
             }`}
           >
-            <KeyRound className="w-3.5 h-3.5 text-red-500" />
-            {geminiKey ? "Gemini AI Connected" : "Optional: Gemini Key"}
+            <KeyRound className="w-3.5 h-3.5 text-zinc-400" />
+            {geminiKey ? "Gemini Connected" : "API Key"}
           </button>
         </div>
 
@@ -166,7 +165,7 @@ const AiMoodFinder = ({
         >
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1 flex items-center">
-              <Wand2 className="w-5 h-5 text-red-500 ml-3 shrink-0" />
+              <Search className="w-5 h-5 text-zinc-400 ml-3 shrink-0" />
               <input
                 type="text"
                 value={prompt}
@@ -203,8 +202,8 @@ const AiMoodFinder = ({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
-                  Find My Match
+                  Find Match
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
@@ -228,10 +227,10 @@ const AiMoodFinder = ({
               }`}
             >
               <option value="">Any Industry (Auto)</option>
-              <option value="ko">🇰🇷 K-Drama / Korean</option>
-              <option value="en">🎬 Hollywood</option>
-              <option value="hi">🇮🇳 Bollywood</option>
-              <option value="ja">🇯🇵 Anime</option>
+              <option value="ko">K-Drama / Korean</option>
+              <option value="en">Hollywood</option>
+              <option value="hi">Bollywood</option>
+              <option value="ja">Anime</option>
             </select>
 
             <select
@@ -270,7 +269,7 @@ const AiMoodFinder = ({
               key={preset.id}
               type="button"
               onClick={() => handlePresetClick(preset)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
                 prompt === preset.prompt
                   ? "bg-red-600 border-red-600 text-white shadow-md shadow-red-600/25"
                   : isDark
@@ -278,8 +277,7 @@ const AiMoodFinder = ({
                   : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-500"
               }`}
             >
-              <span>{preset.emoji}</span>
-              <span>{preset.label}</span>
+              {preset.label}
             </button>
           ))}
         </div>
@@ -294,9 +292,8 @@ const AiMoodFinder = ({
           <div className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {intentInfo.usedLlm ? "Gemini AI" : "Smart Mood AI"}: {intentInfo.explanation}
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                  {intentInfo.usedLlm ? "Gemini" : "Matched"}: {intentInfo.explanation}
                 </span>
                 <span className={`text-xs ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
                   {results.length} picks for today

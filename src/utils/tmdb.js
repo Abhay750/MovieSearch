@@ -70,11 +70,11 @@ export const UI_GENRES = [
 ];
 
 export const INDUSTRIES = [
-  { id: "all", label: "All", flag: "🌍" },
-  { id: "kdrama", label: "K-Drama", flag: "🇰🇷" },
-  { id: "hollywood", label: "Hollywood", flag: "🎬" },
-  { id: "bollywood", label: "Bollywood", flag: "🇮🇳" },
-  { id: "anime", label: "Anime", flag: "🇯🇵" },
+  { id: "all", label: "All" },
+  { id: "kdrama", label: "K-Drama" },
+  { id: "hollywood", label: "Hollywood" },
+  { id: "bollywood", label: "Bollywood" },
+  { id: "anime", label: "Anime" },
 ];
 
 export const CATEGORIES = [

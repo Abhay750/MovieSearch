@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bookmark, Search, Sparkles, User, X } from "lucide-react";
+import { Bookmark, Search, User, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import Theme from "./Theme";
 
@@ -49,10 +49,9 @@ const Nevbar = ({
           <div className="hidden md:flex items-center gap-5 text-sm font-medium text-zinc-300">
             <a
               href="#ai-mood-finder"
-              className="inline-flex items-center gap-1.5 hover:text-white transition"
+              className="hover:text-white transition"
             >
-              <Sparkles className="w-4 h-4 text-red-500" />
-              AI Mood
+              Mood Finder
             </a>
             <a href="#discover" className="hover:text-white transition">
               K-Drama & Movies

@@ -6,7 +6,6 @@ import {
   Info,
   Pause,
   Play,
-  Sparkles,
   Star,
 } from "lucide-react";
 import {
@@ -137,10 +136,9 @@ const Bgforherd = ({
 
             <a
               href="#ai-mood-finder"
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-red-600/20 hover:bg-red-600/35 border border-red-500/40 text-red-200 text-sm font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition"
             >
-              <Sparkles className="w-4 h-4 text-red-400" />
-              Ask AI What to Watch
+              Mood Finder
             </a>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Bookmark, Film, Sparkles, Star } from "lucide-react";
+import { Bookmark, Film, Star } from "lucide-react";
 import {
   formatReleaseDate,
   getIndustryBadge,
@@ -78,8 +78,7 @@ const MovieBox = ({
             </span>
           )}
           {a?.aiMatchTag && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/90 text-white shadow">
-              <Sparkles className="w-2.5 h-2.5" />
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/90 text-white shadow">
               {a.aiMatchTag}
             </span>
           )}

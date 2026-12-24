@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight, Flame, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, SearchX, SlidersHorizontal, X } from "lucide-react";
 import MovieBox from "./MovieBox";
 import {
   CATEGORIES,
@@ -114,8 +114,7 @@ const Filtermovie = ({
             {/* Top Industry Filter Bar (K-Drama, Hollywood, Bollywood, Anime, All) */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
-                  <Flame className="w-6 h-6 text-red-500" />
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
                   Explore & Filter
                 </h2>
                 <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
@@ -135,7 +134,7 @@ const Filtermovie = ({
                         setIndustry(ind.id);
                         setPage(1);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer ${
+                      className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer ${
                         active
                           ? "bg-red-600 border-red-600 text-white shadow-lg shadow-red-600/25"
                           : isDark
@@ -143,8 +142,7 @@ const Filtermovie = ({
                           : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-500"
                       }`}
                     >
-                      <span>{ind.flag}</span>
-                      <span>{ind.label}</span>
+                      {ind.label}
                     </button>
                   );
                 })}
