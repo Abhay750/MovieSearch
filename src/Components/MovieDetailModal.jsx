@@ -365,7 +365,7 @@ const MovieDetailModal = ({
                     <Bookmark
                       className={`w-4 h-4 ${isInWatchlist ? "fill-red-400" : ""}`}
                     />
-                    {isInWatchlist ? "In Watchlist" : "Add to Watchlist"}
+                    {isInWatchlist ? "In Wishlist" : "Add to Wishlist"}
                   </button>
                 </div>
               </div>

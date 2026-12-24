@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Bookmark, Search, User, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Bookmark, Search, X } from "lucide-react";
 import Theme from "./Theme";
 
 const Nevbar = ({
   theme,
   setTheme,
-  user,
   searchQuery,
   onSearchChange,
   watchlistCount = 0,
@@ -97,11 +95,11 @@ const Nevbar = ({
           <button
             type="button"
             onClick={onOpenWatchlist}
-            aria-label={`Open watchlist (${watchlistCount} items)`}
+            aria-label={`Open wishlist (${watchlistCount} items)`}
             className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-700/80 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
           >
             <Bookmark className="w-4 h-4 text-red-500" />
-            <span className="hidden sm:inline">Watchlist</span>
+            <span className="hidden sm:inline">Wishlist</span>
             {watchlistCount > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-[10px] font-bold leading-none">
                 {watchlistCount}
@@ -110,18 +108,6 @@ const Nevbar = ({
           </button>
 
           <Theme theme={theme} setTheme={setTheme} />
-
-          <Link
-            to="/login"
-            aria-label={user?.name ? `Signed in as ${user.name}` : "Sign in"}
-            className="w-9 h-9 rounded-xl bg-red-600 hover:bg-red-500 flex items-center justify-center text-white font-bold transition"
-          >
-            {user?.name ? (
-              user.name.charAt(0).toUpperCase()
-            ) : (
-              <User className="w-4 h-4" />
-            )}
-          </Link>
         </div>
       </div>
 

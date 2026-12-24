@@ -8,17 +8,10 @@ import MovieDetailModal from "./MovieDetailModal";
 import WatchlistModal from "./WatchlistModal";
 import { fetchHeroShowcase, getMediaType } from "../utils/tmdb";
 
-const WATCHLIST_KEY = "cinemood_watchlist";
+const WATCHLIST_KEY = "cinemood_wishlist";
 
 const Header = ({ theme, setTheme }) => {
   const [heroMovies, setHeroMovies] = useState([]);
-  const [user] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("currentUser"));
-    } catch {
-      return null;
-    }
-  });
   const [searchQuery, setSearchQuery] = useState("");
 
   const [selectedMovie, setSelectedMovie] = useState(null);
@@ -27,7 +20,9 @@ const Header = ({ theme, setTheme }) => {
 
   const [watchlist, setWatchlist] = useState(() => {
     try {
-      const saved = localStorage.getItem(WATCHLIST_KEY);
+      const saved =
+        localStorage.getItem(WATCHLIST_KEY) ||
+        localStorage.getItem("cinemood_watchlist");
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -84,7 +79,6 @@ const Header = ({ theme, setTheme }) => {
       <Nevbar
         theme={theme}
         setTheme={setTheme}
-        user={user}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         watchlistCount={watchlist.length}

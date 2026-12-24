@@ -72,12 +72,12 @@ const WatchlistModal = ({
           className="text-lg font-bold flex items-center gap-2"
         >
           <Bookmark className="w-5 h-5 text-red-500 fill-red-500" />
-          My Watchlist ({items.length})
+          My Wishlist ({items.length})
         </h1>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          aria-label="Close watchlist"
+          aria-label="Close wishlist"
           className="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 flex items-center justify-center text-zinc-300 cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -89,10 +89,10 @@ const WatchlistModal = ({
           <div className="py-12 text-center text-zinc-400">
             <Bookmark className="w-10 h-10 mx-auto mb-3 opacity-40" />
             <p className="text-sm font-medium text-zinc-300">
-              Your watchlist is empty
+              Your wishlist is empty
             </p>
             <p className="text-xs mt-1">
-              Click the bookmark icon on any movie or K-drama to save it for tonight.
+              Click the bookmark icon on any movie or K-drama to save it in your browser.
             </p>
           </div>
         ) : (
