@@ -1,177 +1,338 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight, Flame, SearchX, SlidersHorizontal, X } from "lucide-react";
 import MovieBox from "./MovieBox";
+import {
+  CATEGORIES,
+  INDUSTRIES,
+  UI_GENRES,
+  fetchFilteredCatalog,
+  searchMulti,
+} from "../utils/tmdb";
 
-const GENRES = [
-  { id: null, label: "All" },
-  { id: 28, label: "Action" },
-  { id: 878, label: "Sci-Fi" },
-  { id: 10749, label: "Romance" },
-  { id: 12, label: "Adventure" },
-  { id: 18, label: "Drama" },
-];
-
-const Filter = ({ theme }) => {
+const Filtermovie = ({
+  theme = "dark",
+  searchQuery = "",
+  onClearSearch,
+  onSelectMovie,
+  watchlistIds,
+  onToggleWatchlist,
+}) => {
   const [movies, setMovies] = useState([]);
+  const [industry, setIndustry] = useState("all");
+  const [category, setCategory] = useState("watch_today");
   const [activeGenre, setActiveGenre] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState("popularity.desc");
+  const [loadedKey, setLoadedKey] = useState("");
   const [page, setPage] = useState(1);
-  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [totalPages, setTotalPages] = useState(10);
+
+  const sectionRef = useRef(null);
+  const isDark = theme === "dark";
+  const requestKey = `${industry}-${category}-${activeGenre}-${sortBy}-${page}-${searchQuery}`;
+  const loading = loadedKey !== requestKey;
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
 
-    fetch(`https://api.themoviedb.org/3/movie/popular?page=${page}`, {
-      headers: {
-        Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxNzQ1Y2JjN2Y4NTBmMzA2OWNjOGVkMjgxYzhhNzg4YSIsIm5iZiI6MTc3Mzk4MzQyMC43NDQsInN1YiI6IjY5YmNkNmJjYTRhZmM4NDA1MmVhMzc0NiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.kDA24DOPaSq7wieMN2qLmw0C_HlktWOeJyb8s5VvSFo",
-      },
-    })
-      .then((res) => res.json())
+    const run = searchQuery.trim()
+      ? searchMulti(searchQuery, page)
+      : fetchFilteredCatalog({
+          industry,
+          category,
+          genreId: activeGenre,
+          sortBy,
+          page,
+        });
+
+    run
       .then((data) => {
-        setMovies(data.results ?? []); // ✅ replace data
-        setLoading(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (!cancelled) {
+          setMovies(data.results || []);
+          setTotalPages(data.totalPages || 1);
+          setLoadedKey(requestKey);
+        }
       })
-      .catch(() => setLoading(false));
-  }, [page]);
+      .catch(() => {
+        if (!cancelled) {
+          setMovies([]);
+          setLoadedKey(requestKey);
+        }
+      });
 
-  const isDark = theme === "dark";
+    return () => {
+      cancelled = true;
+    };
+  }, [industry, category, activeGenre, sortBy, page, searchQuery, requestKey]);
 
-  const filtered = activeGenre
-    ? movies.filter((m) => m.genre_ids.includes(activeGenre))
-    : movies;
+  const handlePageChange = (newPage) => {
+    setPage(newPage);
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Compute visible page window (up to 7 buttons)
+  const pageNumbers = (() => {
+    const max = Math.min(totalPages, 15);
+    if (max <= 7) return Array.from({ length: max }, (_, i) => i + 1);
+    const start = Math.max(1, Math.min(page - 3, max - 6));
+    return Array.from({ length: 7 }, (_, i) => start + i);
+  })();
 
   return (
-    <div
-      className={`min-h-screen w-full px-10 py-8 ${
-        isDark ? "bg-zinc-900" : "bg-black"
+    <section
+      id="discover"
+      ref={sectionRef}
+      className={`min-h-screen w-full px-5 sm:px-10 py-10 transition-colors ${
+        isDark ? "bg-zinc-950 text-white" : "bg-zinc-50 text-zinc-900"
       }`}
     >
-      {/* 🎯 Genre Buttons */}
-      <div className="flex flex-wrap gap-3 mb-10">
-        {GENRES.map(({ id, label }) => (
-          <button
-            key={label}
-            onClick={() => {
-              setActiveGenre(id);
-              setPage(1); // 🔥 reset page when changing genre
-            }}
-            className={`px-5 py-1.5 rounded-full text-sm font-semibold border transition
-              ${
-                activeGenre === id
-                  ? "bg-red-600 border-red-600 text-white"
-                  : "bg-transparent border-zinc-600 text-zinc-300 hover:border-white hover:text-white"
-              }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* 🎬 Movies */}
-      {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div
-              key={i}
-              className="aspect-[2/3] rounded-md bg-zinc-800 animate-pulse"
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-          {filtered.map((movie) => (
-            <MovieBox
-              key={movie.id}
-              a={movie}
-              onClick={() => setSelectedMovie(movie)}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* 🔥 Pagination */}
-      <div className="flex justify-center items-center gap-4 mt-10">
-        {/* Prev */}
-        <button
-          disabled={page === 1}
-          onClick={() => setPage((p) => p - 1)}
-          className="px-4 py-2 bg-zinc-800 text-white rounded disabled:opacity-40 hover:bg-zinc-700 transition"
-        >
-          Prev
-        </button>
-
-        {/* Page Numbers */}
-        {[...Array(10)].map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setPage(i + 1)}
-            className={`px-3 py-1 rounded transition
-              ${
-                page === i + 1
-                  ? "bg-red-600 text-white scale-110"
-                  : "bg-zinc-700 text-gray-300 hover:bg-zinc-600"
-              }`}
-          >
-            {i + 1}
-          </button>
-        ))}
-
-        <button
-          disabled={page === 10}
-          onClick={() => setPage((p) => p + 1)}
-          className="px-4 py-2 bg-zinc-800 text-white rounded disabled:opacity-40 hover:bg-zinc-700 transition"
-        >
-          Next
-        </button>
-      </div>
-
-      {/* 🎥 Modal */}
-      {selectedMovie && (
-        <div
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
-          onClick={() => setSelectedMovie(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-zinc-900 text-white rounded-xl overflow-hidden shadow-2xl
-                       w-[90%] sm:w-[60%] lg:w-[35%]
-                       h-[80%] sm:h-[60%] lg:h-[55%]
-                       relative flex flex-col"
-          >
-            {/* Close */}
+      <div className="max-w-7xl mx-auto">
+        {/* Search Banner if searching */}
+        {searchQuery.trim() ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8 p-4 rounded-2xl bg-red-600/10 border border-red-500/25">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-red-400">
+                Search Results
+              </p>
+              <h2 className="text-xl sm:text-2xl font-bold mt-0.5">
+                Showing matches for “{searchQuery}”
+              </h2>
+            </div>
             <button
-              onClick={() => setSelectedMovie(null)}
-              className="absolute top-3 right-3 text-xl hover:text-red-500"
+              type="button"
+              onClick={() => {
+                setPage(1);
+                onClearSearch?.();
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition cursor-pointer"
             >
-              ✖
+              <X className="w-4 h-4" />
+              Back to Filters
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Top Industry Filter Bar (K-Drama, Hollywood, Bollywood, Anime, All) */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
+                  <Flame className="w-6 h-6 text-red-500" />
+                  Explore & Filter
+                </h2>
+                <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                  Switch between K-Drama, Hollywood, Bollywood & Anime — updated with recent releases.
+                </p>
+              </div>
+
+              {/* Industry Pills */}
+              <div className="flex flex-wrap gap-2">
+                {INDUSTRIES.map((ind) => {
+                  const active = industry === ind.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      type="button"
+                      onClick={() => {
+                        setIndustry(ind.id);
+                        setPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer ${
+                        active
+                          ? "bg-red-600 border-red-600 text-white shadow-lg shadow-red-600/25"
+                          : isDark
+                          ? "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:text-white"
+                          : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-500"
+                      }`}
+                    >
+                      <span>{ind.flag}</span>
+                      <span>{ind.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Category Tabs + Sort */}
+            <div
+              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b ${
+                isDark ? "border-zinc-800/80" : "border-zinc-200"
+              }`}
+            >
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                {CATEGORIES.map((cat) => {
+                  const active = category === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setCategory(cat.id);
+                        setPage(1);
+                      }}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
+                        active
+                          ? isDark
+                            ? "bg-white text-black"
+                            : "bg-zinc-900 text-white"
+                          : isDark
+                          ? "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                          : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/70"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => {
+                    setSortBy(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Sort results"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border outline-none cursor-pointer ${
+                    isDark
+                      ? "bg-zinc-900 border-zinc-800 text-zinc-200"
+                      : "bg-white border-zinc-300 text-zinc-800"
+                  }`}
+                >
+                  <option value="popularity.desc">Most Popular</option>
+                  <option value="vote_average.desc">Highest Rated</option>
+                  <option value="primary_release_date.desc">Newest Release</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Genre Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+              {UI_GENRES.map(({ id, label }) => {
+                const active = activeGenre === id;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => {
+                      setActiveGenre(id);
+                      setPage(1);
+                    }}
+                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border whitespace-nowrap transition cursor-pointer ${
+                      active
+                        ? "bg-red-600 border-red-600 text-white"
+                        : isDark
+                        ? "bg-transparent border-zinc-700 text-zinc-300 hover:border-white hover:text-white"
+                        : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-900"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Movie Grid */}
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
+                key={i}
+                className={`aspect-[2/3] rounded-xl animate-pulse ${
+                  isDark ? "bg-zinc-800/80" : "bg-zinc-200"
+                }`}
+              />
+            ))}
+          </div>
+        ) : movies.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+            {movies.map((movie, idx) => (
+              <MovieBox
+                key={`${movie.media_type || "movie"}-${movie.id}`}
+                a={movie}
+                index={idx}
+                theme={theme}
+                isInWatchlist={watchlistIds.has(`${movie.media_type || "movie"}-${movie.id}`)}
+                onToggleWatchlist={onToggleWatchlist}
+                onClick={() => onSelectMovie(movie)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="py-20 text-center flex flex-col items-center">
+            <SearchX className="w-12 h-12 text-zinc-500 mb-3" />
+            <h3 className="text-lg font-bold">No titles matched this filter</h3>
+            <p className="text-sm text-zinc-400 mt-1 max-w-md">
+              Try switching the genre to “All Genres” or changing the category tab.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveGenre(null);
+                setCategory("trending");
+                setPage(1);
+              }}
+              className="mt-4 px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && movies.length > 0 && (
+          <div className="flex flex-wrap justify-center items-center gap-2 mt-12">
+            <button
+              type="button"
+              disabled={page === 1}
+              onClick={() => handlePageChange(page - 1)}
+              className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                isDark
+                  ? "bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                  : "bg-white text-zinc-900 hover:bg-zinc-100 border border-zinc-300"
+              }`}
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Prev
             </button>
 
-            {/* Image */}
-            <img
-              src={`https://image.tmdb.org/t/p/w500${selectedMovie.poster_path}`}
-              className="h-1/2 w-full object-cover"
-            />
+            {pageNumbers.map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => handlePageChange(num)}
+                className={`w-9 h-9 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                  page === num
+                    ? "bg-red-600 text-white shadow-md shadow-red-600/30"
+                    : isDark
+                    ? "bg-zinc-900 text-zinc-300 hover:bg-zinc-800 border border-zinc-800"
+                    : "bg-white text-zinc-700 hover:bg-zinc-100 border border-zinc-300"
+                }`}
+              >
+                {num}
+              </button>
+            ))}
 
-            {/* Content */}
-            <div className="p-4 overflow-y-auto">
-              <h2 className="text-lg font-bold mb-2">
-                {selectedMovie.title}
-              </h2>
-
-              <p className="text-xs text-gray-400 mb-2">
-                ⭐ {selectedMovie.vote_average} |{" "}
-                {selectedMovie.release_date}
-              </p>
-
-              <p className="text-sm text-gray-300">
-                {selectedMovie.overview}
-              </p>
-            </div>
+            <button
+              type="button"
+              disabled={page >= Math.min(totalPages, 15)}
+              onClick={() => handlePageChange(page + 1)}
+              className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                isDark
+                  ? "bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                  : "bg-white text-zinc-900 hover:bg-zinc-100 border border-zinc-300"
+              }`}
+            >
+              Next
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </section>
   );
 };
 
-export default Filter;
+export default Filtermovie;
