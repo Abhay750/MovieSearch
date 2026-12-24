@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, KeyRound, Loader2, Search, X } from "lucide-react";
+import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { MOOD_PRESETS, runAiMoodSearch } from "../utils/aiMoodEngine";
 import MovieBox from "./MovieBox";
 
@@ -18,11 +18,6 @@ const AiMoodFinder = ({
   const [results, setResults] = useState([]);
   const [intentInfo, setIntentInfo] = useState(null);
   const [error, setError] = useState("");
-
-  const [showKeyBox, setShowKeyBox] = useState(false);
-  const [geminiKey, setGeminiKey] = useState(
-    () => (typeof window !== "undefined" ? localStorage.getItem("gemini_api_key") || "" : "")
-  );
 
   const isDark = theme === "dark";
 
@@ -64,15 +59,6 @@ const AiMoodFinder = ({
     });
   };
 
-  const saveGeminiKey = () => {
-    if (geminiKey.trim()) {
-      localStorage.setItem("gemini_api_key", geminiKey.trim());
-    } else {
-      localStorage.removeItem("gemini_api_key");
-    }
-    setShowKeyBox(false);
-  };
-
   return (
     <section
       id="ai-mood-finder"
@@ -84,75 +70,23 @@ const AiMoodFinder = ({
     >
       <div className="max-w-7xl mx-auto">
         {/* Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-red-500 mb-2">
-              Mood Match
-            </p>
-            <h2
-              className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
-                isDark ? "text-white" : "text-zinc-900"
-              }`}
-            >
-              Describe your mood, get instant picks
-            </h2>
-            <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
-              Tell us what you feel like watching — e.g.{" "}
-              <span className="italic text-red-400">“funny romantic from k-drama”</span> or{" "}
-              <span className="italic text-red-400">“fighting action from kdrama”</span>.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowKeyBox((s) => !s)}
-            className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-              isDark
-                ? "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-500"
-                : "bg-white border-zinc-300 text-zinc-700 hover:border-zinc-500"
+        <div className="mb-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-red-500 mb-2">
+            Mood Match
+          </p>
+          <h2
+            className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${
+              isDark ? "text-white" : "text-zinc-900"
             }`}
           >
-            <KeyRound className="w-3.5 h-3.5 text-zinc-400" />
-            {geminiKey ? "Gemini Connected" : "API Key"}
-          </button>
+            Describe your mood, get instant picks
+          </h2>
+          <p className={`text-sm mt-1 ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+            Tell us what you feel like watching — e.g.{" "}
+            <span className="italic text-red-400">“funny romantic from k-drama”</span> or{" "}
+            <span className="italic text-red-400">“fighting action from kdrama”</span>.
+          </p>
         </div>
-
-        {/* Optional Gemini API Key Drawer */}
-        {showKeyBox && (
-          <div
-            className={`mb-5 p-4 rounded-xl border flex flex-col sm:flex-row items-stretch sm:items-center gap-3 ${
-              isDark ? "bg-zinc-900 border-zinc-800" : "bg-white border-zinc-200"
-            }`}
-          >
-            <input
-              type="password"
-              value={geminiKey}
-              onChange={(e) => setGeminiKey(e.target.value)}
-              placeholder="Paste optional Gemini API key (works out of the box without one)"
-              className={`flex-1 px-3.5 py-2 rounded-lg text-sm border outline-none ${
-                isDark
-                  ? "bg-zinc-950 border-zinc-700 text-white focus:border-red-500"
-                  : "bg-zinc-50 border-zinc-300 text-zinc-900 focus:border-red-500"
-              }`}
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={saveGeminiKey}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
-              >
-                Save Key
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowKeyBox(false)}
-                className="px-3 py-2 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* AI Prompt Form */}
         <form
