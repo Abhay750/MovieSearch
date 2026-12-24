@@ -11,11 +11,9 @@ const Footer = ({ theme = "dark" }) => {
       }`}
     >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
-        <span>
-          © {new Date().getFullYear()} CineMood. Powered by TMDB & Smart Mood AI.
-        </span>
-        <span className="text-red-500 font-semibold tracking-widest text-[10px] uppercase">
-          Built by StormbreakerSquad
+        <span>© {new Date().getFullYear()} CineMood. All rights reserved.</span>
+        <span className="text-zinc-500 font-medium tracking-wider text-[11px] uppercase">
+          Data by TMDB
         </span>
       </div>
     </footer>
