@@ -3,7 +3,9 @@ import {
   Bookmark,
   Calendar,
   Clock,
+  ExternalLink,
   Globe,
+  Loader2,
   Play,
   Sparkles,
   Star,
@@ -160,12 +162,18 @@ const MovieDetailModal = ({
       {active && (
         <div className="flex flex-col max-h-[90vh] overflow-y-auto">
           {/* Top Visual / Trailer Header */}
-          <div className="relative w-full aspect-video max-h-[380px] bg-zinc-900 shrink-0 overflow-hidden">
-            {showTrailer && trailer ? (
+          <div className="relative w-full aspect-video max-h-[400px] bg-zinc-900 shrink-0 overflow-hidden">
+            {showTrailer && loading ? (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-300 bg-zinc-950">
+                <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+                <span className="text-xs font-medium">Loading trailer...</span>
+              </div>
+            ) : showTrailer && trailer ? (
               <iframe
                 title={`${title} Trailer`}
-                src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0&modestbranding=1`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
                 className="w-full h-full border-0"
               />
@@ -197,7 +205,7 @@ const MovieDetailModal = ({
               <button
                 type="button"
                 onClick={() => setShowTrailer(true)}
-                className="absolute bottom-5 right-5 z-10 flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-semibold shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="absolute bottom-14 right-5 z-20 flex items-center gap-2 px-4 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-semibold shadow-lg transition-transform hover:scale-105 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-white" />
                 Play Trailer
@@ -205,8 +213,34 @@ const MovieDetailModal = ({
             )}
           </div>
 
+          {/* Open in YouTube fallback bar when trailer is active */}
+          {showTrailer && !loading && (
+            <div className="px-6 sm:px-8 py-2 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+              <span>
+                {trailer
+                  ? `Playing: ${trailer.name || "Official Trailer"}`
+                  : "No embedded trailer found on TMDB for this title."}
+              </span>
+              <a
+                href={
+                  trailer
+                    ? `https://www.youtube.com/watch?v=${trailer.key}`
+                    : `https://www.youtube.com/results?search_query=${encodeURIComponent(
+                        `${title} official trailer`
+                      )}`
+                }
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-red-400 hover:text-red-300 font-semibold"
+              >
+                Watch on YouTube
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
+
           {/* Main Details Body */}
-          <div className="p-6 sm:p-8 -mt-12 relative z-10">
+          <div className={`p-6 sm:p-8 relative z-10 ${showTrailer ? "mt-0" : "-mt-12"}`}>
             <div className="flex flex-col sm:flex-row gap-6">
               {/* Poster */}
               {posterUrl && (
@@ -297,7 +331,7 @@ const MovieDetailModal = ({
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-3 mt-5">
-                  {trailer && (
+                  {trailer ? (
                     <button
                       type="button"
                       onClick={() => setShowTrailer((s) => !s)}
@@ -306,6 +340,19 @@ const MovieDetailModal = ({
                       <Play className="w-4 h-4 fill-black" />
                       {showTrailer ? "Hide Trailer" : "Watch Trailer"}
                     </button>
+                  ) : (
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                        `${title} official trailer`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition"
+                    >
+                      <Play className="w-4 h-4 fill-black" />
+                      Find Trailer on YouTube
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   )}
 
                   <button

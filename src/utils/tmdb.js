@@ -295,6 +295,7 @@ export async function fetchMediaDetails(id, mediaType = "movie") {
   const type = mediaType === "tv" ? "tv" : "movie";
   const data = await tmdbFetch(`/${type}/${id}`, {
     append_to_response: "videos,credits,watch/providers,recommendations",
+    include_video_language: "en,ko,ja,hi,null",
   });
   return { ...data, media_type: type };
 }
