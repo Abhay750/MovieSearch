@@ -20,6 +20,13 @@ const Nevbar = ({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleSearchChange = (val) => {
+    onSearchChange?.(val);
+    if (val.trim().length === 1) {
+      document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -68,7 +75,7 @@ const Nevbar = ({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => onSearchChange?.(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search any movie or K-drama..."
             aria-label="Search movies and K-dramas"
             className="w-full bg-transparent px-2.5 text-sm text-white placeholder:text-zinc-400 outline-none"
@@ -128,7 +135,7 @@ const Nevbar = ({
           <input
             type="search"
             value={searchQuery}
-            onChange={(e) => onSearchChange?.(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search movies or K-dramas..."
             aria-label="Search movies and K-dramas"
             className="w-full bg-transparent px-2 text-xs text-white placeholder:text-zinc-400 outline-none"

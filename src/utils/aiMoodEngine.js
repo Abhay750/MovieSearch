@@ -174,6 +174,7 @@ export function parseMoodLocally(promptText, overrides = {}) {
   }
 
   // Fallback if no genre matched
+  const hasMoodMatch = matchedLabels.length > 0;
   if (movieGenres.size === 0 && tvGenres.size === 0) {
     movieGenres.add(18);
     tvGenres.add(18);
@@ -208,6 +209,7 @@ export function parseMoodLocally(promptText, overrides = {}) {
     tvGenres: Array.from(tvGenres).slice(0, 2),
     sortBy,
     recentOnly,
+    hasMoodMatch,
     explanation: summaryParts.join(" • "),
     matchTag: matchedLabels.slice(0, 2).join(" & ") || "AI Pick",
   };
@@ -277,7 +279,24 @@ export async function runAiMoodSearch(promptText, overrides = {}) {
     intent = parseMoodLocally(cleanPrompt, overrides);
   }
 
-  let results = await discoverByAiIntent(intent);
+  let results = [];
+
+  // If no mood/industry keywords matched, treat it as a title/topic search first
+  if (!usedLlm && !intent.hasMoodMatch && !intent.language && cleanPrompt) {
+    const direct = await searchMulti(cleanPrompt);
+    results = direct.results.filter((item) => item.poster_path);
+    if (results.length > 0) {
+      intent = {
+        ...intent,
+        explanation: `Title Match • "${cleanPrompt}"`,
+        matchTag: "Title Match",
+      };
+    }
+  }
+
+  if (results.length === 0) {
+    results = await discoverByAiIntent(intent);
+  }
 
   // If results are sparse and user typed a specific title/phrase, supplement with searchMulti
   if (results.length < 4 && cleanPrompt) {

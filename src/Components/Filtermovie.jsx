@@ -25,17 +25,28 @@ const Filtermovie = ({
   const [loadedKey, setLoadedKey] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(10);
+  const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
 
   const sectionRef = useRef(null);
   const isDark = theme === "dark";
-  const requestKey = `${industry}-${category}-${activeGenre}-${sortBy}-${page}-${searchQuery}`;
+
+  // Debounce search query and reset to page 1 for fresh searches
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const requestKey = `${industry}-${category}-${activeGenre}-${sortBy}-${page}-${debouncedQuery}`;
   const loading = loadedKey !== requestKey;
 
   useEffect(() => {
     let cancelled = false;
 
-    const run = searchQuery.trim()
-      ? searchMulti(searchQuery, page)
+    const run = debouncedQuery.trim()
+      ? searchMulti(debouncedQuery, page)
       : fetchFilteredCatalog({
           industry,
           category,
@@ -62,7 +73,7 @@ const Filtermovie = ({
     return () => {
       cancelled = true;
     };
-  }, [industry, category, activeGenre, sortBy, page, searchQuery, requestKey]);
+  }, [industry, category, activeGenre, sortBy, page, debouncedQuery, requestKey]);
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
